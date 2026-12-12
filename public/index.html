@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomoc vojákům na Ukrajině</title>
+<meta name="claude:search" content="Osobní web pro podporu ukrajinských vojáků na frontě. Ukazuje průhledně všechny příchozí dary a odchozí platby z transparentního účtu, včetně poznámek, co se za peníze koupilo, a nabízí QR platbu pro příspěvek. Modrožluté barvy, velké fotografie, česky.">
+<meta name="description" content="Jsme dva dobrovolníci a vozíme auta a vybavení na Donbas pro ukrajinské vojáky. Každá koruna je vidět: kdo přispěl, kolik odešlo a co se za to koupilo.">
+<meta name="theme-color" content="#0057B7">
+<link rel="canonical" href="__ORIGIN__/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Pomoc pro Ukrajinu">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:title" content="Drží frontu za nás. Pomozme jim vydržet.">
+<meta property="og:description" content="Jsme dva dobrovolníci a vozíme auta a vybavení na Donbas pro vojáky, kteří se brání ruské armádě. Každá koruna je vidět na transparentním účtu.">
+<meta property="og:image" content="__ORIGIN__/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Modrožlutý obrázek se srdcem a nápisem: Drží frontu za nás. Pomozme jim vydržet.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Drží frontu za nás. Pomozme jim vydržet.">
+<meta name="twitter:description" content="Jsme dva dobrovolníci a vozíme auta a vybavení na Donbas pro ukrajinské vojáky. Každá koruna je vidět na transparentním účtu.">
+<meta name="twitter:image" content="__ORIGIN__/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29S3 21 3 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 3.5C29 21 16 29 16 29z' fill='%230057B7'/%3E%3Cpath d='M3.6 15h24.8C26 22 16 29 16 29S6 22 3.6 15z' fill='%23FFD500'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light dark;
+  --blue:#0057B7;--blue-d:#003d82;--yel:#FFD500;
+  --bg:light-dark(#ffffff,#0b1626);--bg2:light-dark(#f3f6fb,#102037);
+  --ink:light-dark(#0d1b2a,#eef3fa);--mut:light-dark(#4a5a6e,#a9b8cc);
+  --line:light-dark(#dde4ee,#233752);--in:light-dark(#0b8a4a,#4fd38c);--out:light-dark(#b5361f,#ff8a73);
+  --card:light-dark(#ffffff,#13253d);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.08;margin:0 0 .5em;font-weight:700}
+h2{font-size:clamp(28px,4.4vw,46px)}
+h3{font-size:19px;line-height:1.25}
+p{margin:0 0 1em}
+a{color:inherit}
+img{display:block;max-width:100%;color:transparent}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--blue) 94%,transparent);backdrop-filter:blur(8px);color:#fff}
+nav .w{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.logo svg{width:28px;height:28px}
+nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+nav ul a:hover{background:#ffffff1f}
+nav .cta{background:var(--yel);color:#0d1b2a;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap}
+@media(max-width:860px){nav ul{display:none}nav .cta{margin-left:auto}}
+
+
+.hero{position:relative;color:#fff;min-height:min(88vh,760px);display:flex;align-items:flex-end;background:#0a2a55}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#00224a33 0%,#00224a66 40%,#001a3ae6 100%)}
+.hero .w{position:relative;z-index:2;width:100%;padding-block:clamp(80px,14vh,140px) 40px}
+.hero h1{font-size:clamp(36px,6.4vw,74px);max-width:13ch;margin-bottom:.35em}
+.hero h1 span{color:var(--yel)}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);max-width:58ch;color:#e6eefa}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.y{background:var(--yel);color:#0d1b2a}
+.btn.y:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn.o{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 2px #ffffffb3}
+.credit-hero{position:absolute;right:12px;bottom:8px;z-index:2;font-size:12px;color:#ffffffb0}
+
+
+.flagline{height:10px;background:linear-gradient(90deg,var(--blue) 0 50%,var(--yel) 50% 100%)}
+
+
+.stats{background:var(--yel);color:#0d1b2a}
+.stats .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.stat{padding:28px 20px 26px;border-left:2px solid #0d1b2a1f}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:Unbounded;font-size:clamp(24px,3.2vw,38px);line-height:1.1;white-space:nowrap}
+.stat span{font-size:15px;font-weight:600}
+.stat.big b{color:var(--blue-d)}
+@media(max-width:760px){.stats .w{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0;padding-left:0}}
+.fresh{background:#0d1b2a;color:#dbe6f5;font-size:14px}
+.fresh .w{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:10px;align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fd38c;margin-right:8px;box-shadow:0 0 0 0 #4fd38c88;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #4fd38c00}100%{box-shadow:0 0 0 0 #4fd38c00}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+section{padding:clamp(56px,9vw,110px) 0}
+
+
+.story .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.story .txt p{font-size:18px;color:var(--mut)}
+.story .txt p.first{font-size:21px;color:var(--ink);font-weight:600}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:220px 220px;gap:12px}
+.mosaic figure{margin:0;position:relative;border-radius:18px;overflow:hidden;background:var(--bg2)}
+.mosaic figure:first-child{grid-row:span 2}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.mosaic figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 8px;font-size:12px;color:#fff;background:linear-gradient(transparent,#000a)}
+.mosaic figcaption a{color:#fff}
+@media(max-width:860px){.story .w{grid-template-columns:1fr}.mosaic{grid-template-rows:180px 180px}}
+
+
+.how{background:var(--bg2)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;counter-reset:s}
+.step{background:var(--card);border-radius:20px;padding:28px 24px;border:1px solid var(--line)}
+.step i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--blue);color:var(--yel);margin-bottom:16px}
+.step i svg{width:26px;height:26px}
+.step p{color:var(--mut);margin:0}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+
+
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:28px}
+.head p{color:var(--mut);max-width:60ch;margin:0}
+.helps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.help{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.help .ph{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--bg2)}
+.help .ph img{flex:0 0 100%;scroll-snap-align:start;height:200px;object-fit:cover}
+.help .bd{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.help .amt{font-family:Unbounded;font-size:22px;color:var(--out)}
+.help .meta{font-size:14px;color:var(--mut)}
+.help p{margin:4px 0 0}
+.help.no-note{border-style:dashed}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:36px 28px;text-align:center;color:var(--mut)}
+
+
+.tx-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.seg{display:inline-flex;background:var(--bg2);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:var(--ink);min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tx-tools input{flex:1 1 220px;min-height:48px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:var(--card);color:var(--ink);font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+tr.in td.n{color:var(--in)}tr.out td.n{color:var(--out)}
+td small{display:block;color:var(--mut);font-size:13.5px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg2);margin-top:4px}
+.more{margin-top:18px;text-align:center}
+.more button{background:none;border:2px solid var(--line);color:var(--ink);min-height:46px;padding:0 22px;border-radius:999px;font-weight:700;cursor:pointer}
+.src{font-size:14px;color:var(--mut);margin-top:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}.stack td.n{text-align:start}.stack tr{border-bottom:1px solid var(--line)}}
+
+
+.give{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.give .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center}
+.give .intro p{color:#dbe6f5;font-size:18px}
+.box{background:#fff;color:#0d1b2a;border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;box-shadow:0 30px 60px #00153a55}
+.box label{display:block;font-size:13px;font-weight:700;color:#4a5a6e;margin-bottom:6px}
+.acc{font-family:Unbounded;font-size:clamp(19px,2vw,25px);line-height:1.2}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px}
+.copy{border:0;background:#e9f0fa;color:var(--blue);font-weight:800;min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer;font-size:14px}
+.iban{font-size:14.5px;color:#4a5a6e;word-break:break-all}
+.amts{display:flex;flex-wrap:wrap;gap:8px}
+.amts button{border:2px solid #d5deea;background:#fff;color:#0d1b2a;min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;cursor:pointer}
+.amts button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.amts input{width:110px;min-height:44px;border:2px solid #d5deea;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:#0d1b2a}
+.qr{display:flex;flex-direction:column;align-items:center;gap:8px;grid-row:span 2}
+.qr canvas,.qr img{width:184px;height:184px;image-rendering:pixelated;border-radius:12px;border:8px solid #fff;box-shadow:0 0 0 2px var(--yel)}
+.qr small{font-size:12.5px;color:#4a5a6e;text-align:center;max-width:190px}
+.note{grid-column:1/-1;font-size:14px;color:#4a5a6e;border-top:1px solid #e1e8f2;padding-top:14px}
+@media(max-width:960px){.give .w{grid-template-columns:1fr}}
+@media(max-width:520px){.box{grid-template-columns:1fr}.qr{grid-row:auto}}
+
+
+.quote{position:relative;color:#fff;min-height:380px;display:flex;align-items:center;background:#0a2a55}
+.quote img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.quote::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#001a3ae0 0%,#001a3a99 55%,#001a3a33 100%)}
+.quote .w{position:relative;z-index:2;width:100%}
+.quote blockquote{margin:0;font-family:Unbounded;font-size:clamp(24px,3.4vw,40px);line-height:1.2;max-width:22ch}
+.quote blockquote span{color:var(--yel)}
+
+footer{background:#0b1626;color:#a9b8cc;font-size:14px;padding:40px 0}
+footer .w{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+footer a{color:#dbe6f5}
+footer h3{color:#fff;font-size:15px}
+@media(max-width:760px){footer .w{grid-template-columns:1fr}}
+
+.demo{background:#fff3b0;color:#5a4500;font-size:14px;text-align:center;padding:8px 16px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#0d1b2a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:50;transition:transform .25s}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.adm{font:12px monospace;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<div id="demo" class="demo" hidden>Ukázková data – na účtu zatím nejsou žádné pohyby, takže tu vidíte, jak to bude vypadat.</div>
+
+<nav>
+  <div class="w">
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29S3 21 3 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 3.5C29 21 16 29 16 29z" fill="#fff"/><path d="M3.6 15h24.8C26 22 16 29 16 29S6 22 3.6 15z" fill="#FFD500"/></svg>
+      Pomoc pro Ukrajinu
+    </a>
+    <ul>
+      <li><a href="#proc">Proč pomáháme</a></li>
+      <li><a href="#kam">Kam pomoc šla</a></li>
+      <li><a href="#pohyby">Pohyby na účtu</a></li>
+    </ul>
+    <a class="cta" href="#prispet">Chci pomoct</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <img src="https://images.unsplash.com/photo-1706645571068-1e6b4d021fbe?auto=format&fit=crop&w=2000&q=75" alt="Ukrajinský voják stojí v zasněžené krajině">
+  <div class="w">
+    <h1>Drží frontu za nás. <span>Pomozme jim vydržet.</span></h1>
+    <p class="lead">Ahoj, jsme dva dobrovolníci. Vozíme auta a vybavení na Donbas pro vojáky, kteří se brání ruské armádě. Z vašich příspěvků kupujeme konkrétní věci, které jim chybí, a tady uvidíte, kam šla každá koruna.</p>
+    <div class="btns">
+      <a class="btn y" href="#prispet">Přispět na pomoc</a>
+      <a class="btn o" href="#kam">Kam peníze jdou</a>
+    </div>
+  </div>
+  <div class="credit-hero">Foto: <a href="https://unsplash.com/photos/a-man-with-a-rifle-standing-in-the-snow-z_vura4LeR4">Vony Razom / Unsplash</a></div>
+</header>
+<div class="flagline"></div>
+
+<div class="stats">
+  <div class="w">
+    <div class="stat big"><b id="s-in">–</b><span>přišlo od vás</span></div>
+    <div class="stat"><b id="s-out">–</b><span>odešlo na pomoc</span></div>
+    <div class="stat"><b id="s-cnt">–</b><span id="s-cnt-l">darů</span></div>
+    <div class="stat"><b id="s-bal">–</b><span>na účtu právě teď</span></div>
+  </div>
+</div>
+<div class="fresh"><div class="w"><span><i class="dot"></i><span id="fresh">Načítám aktuální stav účtu…</span></span><span>Data jdou přímo z transparentního účtu u Komerční banky.</span></div></div>
+
+<section class="story" id="proc">
+  <div class="w">
+    <div class="txt">
+      <h2>Za každým číslem je člověk</h2>
+      <p class="first">Kluci, kteří v mrazu drží zákopy bez pořádného spacáku. Zdravotníci, kterým docházejí škrtidla a obvazy. Jednotky, které na powerbanku nebo vysílačku čekají déle, než by měly.</p>
+      <p>Nejsme organizace ani nadace. Jsme dva dobrovolníci, kteří nechtějí jen přihlížet. Za peníze od přátel a známých kupujeme auta a vybavení a sami je vozíme na Donbas k jednotkám, které je potřebují.</p>
+      <p>Proto je všechno na transparentním účtu. Každý dar i každou platbu tu vidíte hned, a u výdajů doplňujeme, co jsme za peníze koupili a komu to pomohlo.</p>
+      <div class="btns"><a class="btn y" href="#prispet">Chci se přidat</a></div>
+    </div>
+    <div class="mosaic">
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1715614177364-e11e440375e9?auto=format&fit=crop&w=900&q=70" alt="Dlaně držící malé háčkované srdce v ukrajinských barvách"><figcaption><a href="https://unsplash.com/photos/a-person-holding-a-small-crocheted-heart-in-their-hands-qPx3YQWaio8">Andriy Oliynyk / Unsplash</a></figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1771340590660-61ffd7937f88?auto=format&fit=crop&w=700&q=70" alt="Dva vojáci o berlích sedí vedle ženy"><figcaption><a href="https://unsplash.com/photos/two-soldiers-with-crutches-and-a-woman-sit-together-uE034XgmtQc">Olek Buzunov / Unsplash</a></figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1704970975997-217e5b798ee8?auto=format&fit=crop&w=700&q=70" alt="Voják prochází zničenou budovou"><figcaption><a href="https://unsplash.com/photos/a-man-in-camouflage-walking-through-a-destroyed-building-7F4d_lRolpo">Dmytro Tolokonov / Unsplash</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="w">
+    <h2>Jak to funguje</h2>
+    <div class="steps">
+      <div class="step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg></i><h3>Pošlete, kolik můžete</h3><p>I stokoruna jsou baterky do čelovky nebo obvaz do lékárničky. Stačí naskenovat QR kód v bankovní aplikaci.</p></div>
+      <div class="step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18l-2 12H5L3 7z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></i><h3>Nakoupíme a odvezeme</h3><p>Auta a vybavení kupujeme a sami je vozíme na Donbas, přímo klukům na frontu. Žádné provize, žádná režie.</p></div>
+      <div class="step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></i><h3>Uvidíte, kam to šlo</h3><p>Každá platba se tu objeví sama. U výdajů přidáme popis, fotky nebo účtenku.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="kam">
+  <div class="w">
+    <div class="head">
+      <h2>Kam pomoc putovala</h2>
+      <p>Odchozí platby z účtu. U každé píšeme, co se za peníze pořídilo a kam to putovalo.</p>
+    </div>
+    <div id="helps" class="helps"></div>
+  </div>
+</section>
+
+<div class="quote">
+  <img loading="lazy" src="https://images.unsplash.com/photo-1708458664385-e340b7b7997f?auto=format&fit=crop&w=2000&q=70" alt="Voják v poli slunečnic">
+  <div class="w">
+    <blockquote>Oni drží frontu. <span>My jim můžeme pomoct ji udržet.</span></blockquote>
+  </div>
+</div>
+
+<section id="pohyby">
+  <div class="w">
+    <div class="head">
+      <h2>Všechny pohyby na účtu</h2>
+      <p>Nic se neskrývá. Tohle je kompletní výpis z transparentního účtu, jak ho zveřejňuje banka.</p>
+    </div>
+    <div class="tx-tools">
+      <div class="seg" role="group" aria-label="Filtr">
+        <button id="f-all" aria-pressed="true" data-f="all">Vše</button>
+        <button id="f-in" aria-pressed="false" data-f="prijem">Dary</button>
+        <button id="f-out" aria-pressed="false" data-f="vydaj">Výdaje</button>
+      </div>
+      <input id="q" type="search" placeholder="Hledat ve zprávách a popisech" aria-label="Hledat">
+    </div>
+    <table class="stack">
+      <thead><tr><th>Datum</th><th>Popis</th><th class="n">Částka</th></tr></thead>
+      <tbody id="tx"></tbody>
+    </table>
+    <div class="more" id="more" hidden><button id="more-b">Zobrazit další</button></div>
+    <p class="src">Zdroj: <a href="https://www.kb.cz/cs/transparentni-ucty/115246668">transparentní účet 115246668/0100 na kb.cz</a>. Nové platby se tu objeví zhruba do 20 minut.</p>
+  </div>
+</section>
+
+<section class="give" id="prispet">
+  <div class="w">
+    <div class="intro">
+      <h2>Pomozte s námi</h2>
+      <p>Pošlete libovolnou částku na transparentní účet. Do zprávy můžete napsat své jméno nebo vzkaz – objeví se tady u daru. Pokud chcete zůstat v anonymitě, zprávu nechte prázdnou.</p>
+      <p>Děkujeme. Za nás i za kluky na frontě.</p>
+    </div>
+    <div class="box">
+      <div>
+        <label>Číslo účtu</label>
+        <div class="row"><span class="acc" id="acc">115246668/0100</span><button class="copy" data-c="115246668/0100">Kopírovat</button></div>
+        <label>IBAN (ze zahraničí)</label>
+        <div class="row"><span class="iban">CZ58 0100 0000 0001 1524 6668</span><button class="copy" data-c="CZ5801000000000115246668">Kopírovat</button></div>
+        <label>Částka pro QR platbu</label>
+        <div class="amts" id="amts">
+          <button data-a="200" aria-pressed="false">200 Kč</button>
+          <button data-a="500" aria-pressed="true">500 Kč</button>
+          <button data-a="1000" aria-pressed="false">1 000 Kč</button>
+          <input id="own" type="number" min="1" inputmode="numeric" placeholder="Jiná" aria-label="Jiná částka">
+        </div>
+      </div>
+      <div class="qr"><div id="qr"></div><small>Naskenujte v mobilním bankovnictví</small></div>
+      <p class="note">Komerční banka zveřejní platbu na transparentním účtu do 15 minut a tento web si stav účtu načítá každých 5 minut. Platby z jiných bank můžou trvat déle, podle toho, kdy je banka odešle.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="w">
+    <div>
+      <h3>Soukromá pomoc mezi přáteli</h3>
+      <p>Tuhle stránku sdílíme s přáteli a známými. Nejde o veřejnou sbírku ani organizaci, jen o osobní snahu dvou dobrovolníků pomoct ukrajinským vojákům na frontě. Všechny peníze jsou na transparentním účtu, kde je může kdokoli zkontrolovat.</p>
+    </div>
+    <div>
+      <h3>Fotografie</h3>
+      <p>Ilustrační fotografie z <a href="https://unsplash.com/license">Unsplash</a>: Vony Razom, Andriy Oliynyk, Olek Buzunov, Dmytro Tolokonov. Na fotkách nejsou lidé, kterým tato pomoc přímo šla.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+// ===== NASTAVENÍ =====
+const CFG = {
+  iban: 'CZ5801000000000115246668',
+  zprava: 'Pomoc vojakum na Ukrajine',            // výchozí zpráva v QR platbě (bez diakritiky)
+  skrytCisloUctuDarcu: true,           // čísla účtů dárců se na webu nezobrazují
+  api: '/api/ucet',
+  poznamky: '/api/poznamky',
+  foto: '/foto/',
+};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kc = (n, sign) => (sign && n > 0 ? '+' : '') + new Intl.NumberFormat('cs-CZ', {maximumFractionDigits: 0}).format(Math.round(n)).replace('-', '−') + ' Kč';
+const dt = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', {day: 'numeric', month: 'long', year: 'numeric'}); };
+const params = new URLSearchParams(location.search);
+const admin = params.has('sprava');
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
+
+// ===== QR platba =====
+let amount = 500;
+function drawQR() {
+  const qrBox = $('#qr');
+  if (typeof qrcode !== 'function') { qrBox.textContent = 'QR kód se nenačetl'; return; }
+  const msg = CFG.zprava.normalize('NFD').replace(/\p{M}/gu, '').replace(/[*]/g, '').slice(0, 60);
+  const spd = `SPD*1.0*ACC:${CFG.iban}*` + (amount > 0 ? `AM:${amount.toFixed(2)}*` : '') + `CC:CZK*MSG:${msg}`;
+  const q = qrcode(0, 'M'); q.addData(spd); q.make();
+  qrBox.innerHTML = q.createImgTag(6, 0);
+  qrBox.querySelector('img').alt = 'QR platba' + (amount > 0 ? ` na ${amount} Kč` : '');
+}
+$('#amts').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  amount = Number(b.dataset.a); $('#own').value = '';
+  for (const x of document.querySelectorAll('#amts button')) x.setAttribute('aria-pressed', x === b);
+  drawQR();
+});
+$('#own').addEventListener('input', (e) => {
+  amount = Math.max(0, Number(e.target.value) || 0);
+  for (const x of document.querySelectorAll('#amts button')) x.setAttribute('aria-pressed', 'false');
+  drawQR();
+});
+for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.c); toast('Zkopírováno'); } catch { toast('Kopírování se nepovedlo'); }
+});
+drawQR();
+
+// ===== Ukázková data =====
+function demoData() {
+  const d = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const t = [
+    [1, 500, 'prijem', 'Martina: Držím palce! 💛💙'], [2, 1000, 'prijem', 'Od nás z kanceláře'], [3, -3890, 'vydaj', 'Škrtidla a obvazy'],
+    [4, 300, 'prijem', ''], [6, 2000, 'prijem', 'Petr a Jana'], [8, 200, 'prijem', 'Na baterky'], [11, -4850, 'vydaj', 'Spacáky a termoprádlo'],
+    [12, 1500, 'prijem', 'Babička Věra'], [13, 500, 'prijem', ''], [15, 5000, 'prijem', 'Ať se všichni vrátí domů'], [18, -2600, 'vydaj', 'Powerbanky'],
+    [19, 750, 'prijem', 'Tomáš'], [22, 1000, 'prijem', 'Slava Ukraini'],
+  ].map(([n, c, typ, z], i) => ({id: 'demo' + i, datum: d(n), castka: c, mena: 'CZK', typ, nazev: typ === 'vydaj' ? 'Odchozí platba' : 'Příchozí platba', protiucet: '', zprava: z, vs: ''}));
+  const p = [
+    {datum: t[6].datum, castka: -4850, nadpis: 'Spacáky a termoprádlo pro jednotku na frontě', text: 'Šest spacáků do −15 °C a termoprádlo. Odvezli jsme je při poslední cestě na Donbas.', fotky: []},
+    {datum: t[2].datum, castka: -3890, nadpis: 'Škrtidla a obvazy pro zdravotníky', text: 'Pět škrtidel, izraelské obvazy a dezinfekce. Účtenka na fotce.', fotky: []},
+  ];
+  const zustatek = t.reduce((a, x) => a + x.castka, 0);
+  return {ucet: '115246668/0100', zustatek, aktualizovano: new Date().toISOString(), transakce: t, poznamky: p};
+}
+
+// ===== Načtení dat =====
+async function load() {
+  let data, notes = [];
+  if (!params.has('ukazka')) {
+    try {
+      const r = await fetch(CFG.api, {cache: 'no-store'});
+      data = await r.json();
+      if (data.chyba) throw new Error(data.chyba);
+    } catch (e) { console.warn(e); data = null; }
+    try { const r = await fetch(CFG.poznamky, {cache: 'no-store'}); notes = (await r.json()).poznamky || []; } catch {}
+  }
+  if (!data && !params.has('ukazka')) {
+    // KB se nepodařilo načíst: nic si nevymýšlíme, jen pošleme lidi na originální výpis
+    $('#demo').hidden = false;
+    $('#demo').innerHTML = 'Aktuální pohyby se teď nepodařilo načíst. <a href="https://www.kb.cz/cs/transparentni-ucty/115246668">Výpis najdete přímo na kb.cz</a>.';
+    data = {zustatek: null, aktualizovano: new Date().toISOString(), transakce: []};
+  } else if (!data || !data.transakce?.length) {
+    // účet je zatím prázdný (nebo ?ukazka): ukázková data s jasným označením
+    data = demoData(); notes = data.poznamky;
+    $('#demo').hidden = false;
+  }
+  render(data, notes);
+}
+
+function noteFor(tx, notes) {
+  return notes.find((n) => n.txid && n.txid === tx.id) ||
+         notes.find((n) => !n.txid && n.datum === tx.datum && Math.abs(Math.abs(n.castka) - Math.abs(tx.castka)) < 0.5);
+}
+
+let all = [], filter = 'all', shown = 25;
+function render(data, notes) {
+  all = data.transakce;
+  const inc = all.filter((t) => t.castka > 0), out = all.filter((t) => t.castka < 0);
+  const sum = (a) => a.reduce((s, t) => s + t.castka, 0);
+  $('#s-in').textContent = kc(sum(inc));
+  $('#s-out').textContent = kc(-sum(out));
+  $('#s-cnt').textContent = inc.length;
+  $('#s-cnt-l').textContent = inc.length === 1 ? 'dar' : inc.length >= 2 && inc.length <= 4 ? 'dary' : 'darů';
+  $('#s-bal').textContent = data.zustatek != null ? kc(data.zustatek) : kc(sum(all));
+  const when = new Date(data.aktualizovano);
+  $('#fresh').textContent = 'Stav účtu načten ' + when.toLocaleString('cs-CZ', {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'});
+
+  // výdaje s poznámkami
+  const cards = out.map((t) => {
+    const n = noteFor(t, notes);
+    const photos = (n?.fotky || []).map((f) => `<img loading="lazy" src="${esc(/^https?:/.test(f) ? f : CFG.foto + f)}" alt="${esc(n.nadpis || 'Fotka k nákupu')}">`).join('');
+    return `<article class="help${n ? '' : ' no-note'}">
+      ${photos ? `<div class="ph">${photos}</div>` : ''}
+      <div class="bd">
+        <div class="amt">${kc(-t.castka)}</div>
+        <div class="meta">${esc(dt(t.datum))}</div>
+        <h3>${esc(n?.nadpis || t.zprava || 'Platba na pomoc')}</h3>
+        <p>${esc(n?.text || 'Popis doplníme brzy.')}</p>
+        ${admin ? `<div class="adm">id: ${esc(t.id)}</div>` : ''}
+      </div></article>`;
+  }).join('');
+  $('#helps').innerHTML = cards || '<div class="empty"><h3>Zatím tu nic není</h3><p>Jakmile z účtu odejde první platba na pomoc, objeví se tady i s tím, co se za ni koupilo.</p></div>';
+  renderTable();
+}
+
+function renderTable() {
+  const q = $('#q').value.trim().toLowerCase();
+  const rows = all.filter((t) => (filter === 'all' || t.typ === filter) &&
+    (!q || `${t.zprava} ${t.nazev} ${t.vs}`.toLowerCase().includes(q)));
+  $('#tx').innerHTML = rows.slice(0, shown).map((t) => {
+    const who = t.typ === 'prijem'
+      ? (t.zprava ? esc(t.zprava) : '<em>Anonymní dar</em>')
+      : esc(t.zprava || t.nazev || 'Odchozí platba');
+    const extra = [t.nazev, !CFG.skrytCisloUctuDarcu && t.protiucet, t.vs && 'VS ' + t.vs].filter(Boolean).map(esc).join(' · ');
+    return `<tr class="${t.castka > 0 ? 'in' : 'out'}"><td>${esc(dt(t.datum))}</td><td>${who}${extra ? `<small>${extra}</small>` : ''}${admin ? `<small class="adm">id: ${esc(t.id)}</small>` : ''}</td><td class="n">${kc(t.castka, true)}</td></tr>`;
+  }).join('') || '<tr><td colspan="3">Nic nenalezeno.</td></tr>';
+  $('#more').hidden = rows.length <= shown;
+}
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => {
+  filter = b.dataset.f; shown = 25;
+  for (const x of document.querySelectorAll('.seg button')) x.setAttribute('aria-pressed', x === b);
+  renderTable();
+});
+$('#q').addEventListener('input', () => { shown = 25; renderTable(); });
+$('#more-b').addEventListener('click', () => { shown += 25; renderTable(); });
+
+load();
+}
+</script>
+</body>
+</html>

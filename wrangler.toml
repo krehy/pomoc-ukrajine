@@ -1,0 +1,15 @@
+name = "ukrajina-pomoc"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+# Popisy výdajů a fotky ze /sprava
+[[kv_namespaces]]
+binding = "DATA"
+id = "0d1f3645d811451abeba4639ea6a4331"
+
+# Heslo pro /sprava je secret (není v kódu): npx wrangler secret put HESLO

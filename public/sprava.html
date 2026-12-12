@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Správa výdajů</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#0057B7;--yel:#FFD500;--ink:#0d1b2a;--mut:#4a5a6e;--line:#dde4ee;--bg:#f3f6fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+header h1{font:700 18px Unbounded,sans-serif;margin:0;flex:1}
+header a{color:#fff;font-weight:600;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.amt{font:700 22px Unbounded,sans-serif;color:#b5361f}
+.meta{color:var(--mut);font-size:14px;margin-bottom:10px}
+label{display:block;font-weight:700;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button,.file{font:inherit;font-weight:800;border:0;border-radius:999px;min-height:46px;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--blue);color:#fff}.sec{background:#e9f0fa;color:var(--blue)}.del{background:none;color:#b5361f}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ph{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:4px;right:4px;min-height:28px;width:28px;padding:0;background:#000a;color:#fff}
+.file input{display:none}
+.saved{color:#0b8a4a;font-weight:700;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+#login{max-width:420px;margin:40px auto}
+.err{color:#b5361f;font-weight:700;margin-top:10px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Správa výdajů</h1><a href="/">Zpět na web</a></header>
+<main>
+  <form class="card" id="login">
+    <h2 style="font:700 20px Unbounded,sans-serif;margin:0 0 6px">Přihlášení</h2>
+    <p class="meta">Tady doplníte, co jste za peníze z účtu koupili, a přidáte fotky nebo účtenky.</p>
+    <label for="pw">Heslo</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="row"><button class="pri" type="submit">Přihlásit</button></div>
+    <div class="err" id="lerr"></div>
+  </form>
+  <div id="app" hidden>
+    <p class="meta">Odchozí platby z transparentního účtu. U každé vyplňte, co se koupilo, a klikněte na Uložit. Na webu se to objeví do minuty.</p>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kc = (n) => new Intl.NumberFormat('cs-CZ', {maximumFractionDigits: 0}).format(Math.round(n)) + ' Kč';
+const dt = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', {day: 'numeric', month: 'long', year: 'numeric'}); };
+let heslo = '';
+try { heslo = sessionStorage.getItem('heslo') || ''; } catch {}
+
+async function api(akce, body, type = 'application/json') {
+  const r = await fetch('/api/sprava/' + akce, {method: 'POST', headers: {'x-heslo': heslo, 'content-type': type}, body: type === 'application/json' ? JSON.stringify(body || {}) : body});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.chyba || 'Chyba ' + r.status);
+  return j;
+}
+
+$('#login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  heslo = $('#pw').value;
+  try { await api('prihlaseni'); start(); } catch (err) { $('#lerr').textContent = err.message; }
+});
+
+async function start() {
+  try { sessionStorage.setItem('heslo', heslo); } catch {}
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#list').innerHTML = '<p class="meta">Načítám platby…</p>';
+  const [u, p] = await Promise.all([fetch('/api/ucet').then((r) => r.json()).catch(() => ({})), fetch('/api/poznamky', {cache: 'no-store'}).then((r) => r.json()).catch(() => ({}))]);
+  if (u.chyba || !u.transakce) { $('#list').innerHTML = '<div class="card err">Platby z banky se teď nepodařilo načíst. Zkuste to za chvíli.</div>'; return; }
+  const notes = p.poznamky || [];
+  const out = u.transakce.filter((t) => t.castka < 0);
+  if (!out.length) { $('#list').innerHTML = '<div class="card empty"><b>Zatím z účtu neodešla žádná platba.</b><br>Jakmile nějaká odejde, objeví se tady do 20 minut.</div>'; return; }
+  $('#list').innerHTML = out.map((t) => {
+    const n = notes.find((x) => x.txid === t.id) || {};
+    return `<form class="card" data-id="${esc(t.id)}" data-datum="${esc(t.datum)}" data-castka="${t.castka}" data-fotky="${esc((n.fotky || []).join(','))}">
+      <div class="amt">${kc(-t.castka)}</div>
+      <div class="meta">${esc(dt(t.datum))}${t.zprava ? ' · ' + esc(t.zprava) : ''}</div>
+      <label>Co se koupilo (nadpis)</label><input type="text" name="nadpis" maxlength="140" value="${esc(n.nadpis)}" placeholder="Např. Pickup Toyota Hilux pro jednotku u Pokrovsku">
+      <label>Popis</label><textarea name="text" maxlength="3000" placeholder="Komu to pomohlo, kdy jste to odvezli…">${esc(n.text)}</textarea>
+      <label>Fotky a účtenky</label><div class="photos"></div>
+      <div class="row">
+        <label class="file sec">Přidat fotky<input type="file" accept="image/*" multiple></label>
+        <button class="pri" type="submit">Uložit</button>
+        ${n.txid ? '<button class="del" type="button" data-smazat>Smazat popis</button>' : ''}
+        <span class="saved"></span>
+      </div></form>`;
+  }).join('');
+  for (const f of document.querySelectorAll('#list form')) { drawPhotos(f); bind(f); }
+}
+
+function fotky(f) { return f.dataset.fotky ? f.dataset.fotky.split(',') : []; }
+function drawPhotos(f) {
+  $('.photos', f).innerHTML = fotky(f).map((id) => `<div class="ph"><img src="/foto/${esc(id)}" alt=""><button type="button" data-rm="${esc(id)}" aria-label="Odebrat fotku">×</button></div>`).join('');
+}
+
+async function zmensit(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82));
+}
+
+function bind(f) {
+  const msg = (t) => { $('.saved', f).textContent = t; };
+  $('input[type=file]', f).addEventListener('change', async (e) => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const [i, file] of files.entries()) {
+      msg(`Nahrávám fotku ${i + 1} z ${files.length}…`);
+      try { const {id} = await api('foto', await zmensit(file), 'image/jpeg'); f.dataset.fotky = [...fotky(f), id].join(','); drawPhotos(f); }
+      catch (err) { msg(err.message); return; }
+    }
+    msg('Fotky nahrané. Nezapomeňte Uložit.');
+  });
+  $('.photos', f).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    f.dataset.fotky = fotky(f).filter((x) => x !== b.dataset.rm).join(','); drawPhotos(f); msg('Fotka odebrána. Nezapomeňte Uložit.');
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); msg('Ukládám…');
+    try {
+      await api('ulozit', {txid: f.dataset.id, datum: f.dataset.datum, castka: Number(f.dataset.castka), nadpis: f.nadpis.value, text: f.text.value, fotky: fotky(f)});
+      msg('Uloženo ✓');
+    } catch (err) { msg(err.message); }
+  });
+  f.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-smazat]')) return;
+    if (!e.target.dataset.potvrd) { e.target.dataset.potvrd = 1; e.target.textContent = 'Opravdu smazat?'; return; }
+    try { await api('smazat', {txid: f.dataset.id}); f.nadpis.value = ''; f.text.value = ''; f.dataset.fotky = ''; drawPhotos(f); msg('Smazáno'); e.target.remove(); }
+    catch (err) { msg(err.message); }
+  });
+}
+
+if (heslo) api('prihlaseni').then(start).catch(() => { heslo = ''; });
+}
+</script>
+</body>
+</html>
