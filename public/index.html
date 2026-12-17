@@ -325,7 +325,7 @@ footer h3{color:#fff;font-size:15px}
         </div>
       </div>
       <div class="qr"><div id="qr"></div><small>Naskenujte v mobilním bankovnictví</small></div>
-      <p class="note">Komerční banka zveřejní platbu na transparentním účtu do 15 minut a tento web si stav účtu načítá každých 5 minut. Platby z jiných bank můžou trvat déle, podle toho, kdy je banka odešle.</p>
+      <p class="note">Komerční banka zveřejní platbu na transparentním účtu do 15 minut a tento web si stav účtu stahuje každých 5 minut. Platby z jiných bank můžou trvat déle, podle toho, kdy je banka odešle.</p>
     </div>
   </div>
 </section>
@@ -426,7 +426,9 @@ async function load() {
     // KB se nepodařilo načíst: nic si nevymýšlíme, jen pošleme lidi na originální výpis
     $('#demo').hidden = false;
     $('#demo').innerHTML = 'Aktuální pohyby se teď nepodařilo načíst. <a href="https://www.kb.cz/cs/transparentni-ucty/115246668">Výpis najdete přímo na kb.cz</a>.';
-    data = {zustatek: null, aktualizovano: new Date().toISOString(), transakce: []};
+    $('#fresh').textContent = 'Stav účtu se teď nepodařilo načíst.';
+    $('#helps').innerHTML = '<div class="empty"><p>Přehled se teď nepodařilo načíst. Zkuste stránku obnovit za chvíli.</p></div>';
+    return;
   } else if (!data || !data.transakce?.length) {
     // účet je zatím prázdný (nebo ?ukazka): ukázková data s jasným označením
     data = demoData(); notes = data.poznamky;

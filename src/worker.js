@@ -1,6 +1,7 @@
 // Cloudflare Worker: obsluhuje statický web (složka public/) a endpoint /api/ucet,
 // který stáhne aktuální pohyby z veřejné stránky transparentního účtu KB.
-// Výsledek se kešuje na 5 minut, aby se KB zbytečně nezatěžovala.
+// Stav účtu se stahuje z KB na pozadí (cron každých 5 minut) a ukládá do KV,
+// takže návštěvník dostane data hned a nečeká na pomalou stránku KB.
 
 const ACCOUNT = '115246668';              // číslo účtu bez kódu banky (bez předčíslí)
 const ACCOUNT_API = ACCOUNT.padStart(10, '0'); // KB API chce 10 číslic
@@ -15,7 +16,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
-    if (p === '/api/ucet') return apiUcet(request, ctx);
+    if (p === '/api/ucet') return apiUcet(env, ctx);
     if (p === '/api/poznamky') return json({ poznamky: await nactiPoznamky(env) }, 200, { 'cache-control': 'no-store' });
     if (p.startsWith('/foto/') && env.DATA) {
       const { value, metadata } = await env.DATA.getWithMetadata('foto:' + p.slice(6), { type: 'arrayBuffer' });
@@ -30,6 +31,10 @@ export default {
       return new Response(html, { status: res.status, headers: res.headers });
     }
     return res;
+  },
+  // Cron (každých 5 minut): stáhne čerstvá data z KB do KV
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(obnovUcet(env));
   },
 };
 
@@ -102,28 +107,28 @@ async function sprava(request, env, akce) {
   return json({ chyba: 'Neznámá akce.' }, 404);
 }
 
-async function apiUcet(request, ctx) {
-  const cache = caches.default;
-  const key = new Request(new URL('/api/ucet', request.url).toString());
-  const hit = await cache.match(key);
-  if (hit) return hit;
+async function obnovUcet(env) {
+  const data = await nactiUcet();
+  if (env.DATA) await env.DATA.put('ucet', JSON.stringify(data));
+  return data;
+}
 
-  let body, status = 200;
-  try {
-    body = await nactiUcet();
-  } catch (e) {
-    status = 502;
-    body = { chyba: 'Nepodařilo se načíst data z KB: ' + e.message };
+async function apiUcet(env, ctx) {
+  let body = null, status = 200;
+  if (env.DATA) body = await env.DATA.get('ucet', { type: 'json' });
+  if (body) {
+    // starší data vrátíme hned a v pozadí je obnovíme (pojistka, kdyby cron vynechal)
+    const stari = Date.now() - Date.parse(body.aktualizovano || 0);
+    if (stari > CACHE_SECONDS * 1000 * 2) ctx.waitUntil(obnovUcet(env).catch(() => {}));
+  } else {
+    try {
+      body = await obnovUcet(env);
+    } catch (e) {
+      status = 502;
+      body = { chyba: 'Nepodařilo se načíst data z KB: ' + e.message };
+    }
   }
-  const res = new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': `public, max-age=${status === 200 ? CACHE_SECONDS : 30}`,
-    },
-  });
-  if (status === 200) ctx.waitUntil(cache.put(key, res.clone()));
-  return res;
+  return json(body, status, { 'cache-control': 'no-store' });
 }
 
 function cookieHeader(resp, jar) {

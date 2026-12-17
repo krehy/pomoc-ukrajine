@@ -13,3 +13,6 @@ binding = "DATA"
 id = "0d1f3645d811451abeba4639ea6a4331"
 
 # Heslo pro /sprava je secret (není v kódu): npx wrangler secret put HESLO
+
+[triggers]
+crons = ["*/5 * * * *"]

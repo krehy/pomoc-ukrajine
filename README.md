@@ -6,7 +6,7 @@ Statický web + malý Cloudflare Worker, který čte veřejnou stránku transpar
 ## Jak se data aktualizují
 1. Platba dorazí na účet. KB ji na transparentní stránce ukáže **nejpozději do 15 minut**
    (uvádí to KB na stránce o transparentních účtech).
-2. Worker si stránku KB stáhne, když někdo otevře web, a výsledek drží v mezipaměti **5 minut**.
+2. Worker si stránku KB stahuje sám **každých 5 minut** (cron) a ukládá ji do KV, takže web se načte hned.
 3. Celkem: nová platba je na webu obvykle **do 20 minut**. Platby z jiných bank můžou trvat
    déle podle toho, kdy je banka odešle (mezibankovní platby jdou v dávkách nebo okamžitě).
 
