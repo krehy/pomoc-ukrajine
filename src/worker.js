@@ -109,7 +109,13 @@ async function sprava(request, env, akce) {
 
 async function obnovUcet(env) {
   const data = await nactiUcet();
-  if (env.DATA) await env.DATA.put('ucet', JSON.stringify(data));
+  if (!env.DATA) return data;
+  if (!data.sedi) {
+    // nesedí se zůstatkem: necháme poslední dobrá data, pokud nějaká máme
+    const stara = await env.DATA.get('ucet', { type: 'json' });
+    if (stara) return stara;
+  }
+  await env.DATA.put('ucet', JSON.stringify(data));
   return data;
 }
 
@@ -164,12 +170,22 @@ async function nactiUcet() {
   };
   const zadost = { query: ACCOUNT_API, limit: 1, offset: 0, cultureCode: 'cs-CZ', maxVisibleDays: MAX_DAYS };
 
-  const prvni = await postJson(headers, zadost);
-  const pag = prvni?.payload?.pagination;
-  let data = [];
-  if (pag && pag.rowsCount > 0) {
-    const vse = await postJson(headers, { ...zadost, limit: pag.rowsCount });
-    data = vse?.payload?.data || [];
+  // KB občas vrátí některé platby dvakrát. Součet všech plateb musí sedět se zůstatkem
+  // (účet začínal na nule), jinak to zkusíme znovu.
+  let data = [], sedi = false;
+  for (let pokus = 0; pokus < 3 && !sedi; pokus++) {
+    const prvni = await postJson(headers, zadost);
+    const pag = prvni?.payload?.pagination;
+    data = [];
+    if (pag && pag.rowsCount > 0) {
+      const vse = await postJson(headers, { ...zadost, limit: pag.rowsCount });
+      data = vse?.payload?.data || [];
+    }
+    sedi = zustatek == null || Math.abs(soucet(data) - zustatek) < 0.5;
+    if (!sedi) {
+      const unik = [...new Map(data.map((t) => [JSON.stringify(t), t])).values()];
+      if (Math.abs(soucet(unik) - zustatek) < 0.5) { data = unik; sedi = true; }
+    }
   }
 
   const transakce = [];
@@ -183,7 +199,11 @@ async function nactiUcet() {
   }
   transakce.sort((a, b) => b.datum.localeCompare(a.datum));
 
-  return { ucet: `${ACCOUNT}/0100`, zustatek, aktualizovano: new Date().toISOString(), transakce };
+  return { ucet: `${ACCOUNT}/0100`, zustatek, aktualizovano: new Date().toISOString(), sedi, transakce };
+}
+
+function soucet(data) {
+  return data.reduce((a, t) => a + prevod(t).castka, 0);
 }
 
 async function postJson(headers, body) {
@@ -202,13 +222,17 @@ function stripTags(s) {
 
 function prevod(t) {
   const m = String(t.amount?.value || '').match(/(-?[\d\s]+,[\d\s]+)\s*([A-Z]{3})/);
-  const castka = m ? czNum(m[1]) : 0;
+  let castka = m ? czNum(m[1]) : 0;
   const mena = m ? m[2] : 'CZK';
   const d = String(t.date || '').match(/(\d{1,2})\.\s*(\d{1,2})\./);
-  const rok = t.year ? Number(t.year) : new Date().getFullYear();
+  const ted = new Date();
+  let rok = t.year ? Number(t.year) : ted.getFullYear();
+  // KB u letošních plateb rok neuvádí: prosincová platba viděná v lednu je z loňska
+  if (!t.year && d && new Date(rok, Number(d[2]) - 1, Number(d[1])) > new Date(ted.getTime() + 2 * 864e5)) rok--;
   const datum = d ? `${rok}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}` : '';
 
   const vydaj = t.amount?.type === 'expense' || castka < 0;
+  if (vydaj && castka > 0) castka = -castka;
   let protiucet = '', nazev = String(t.info?.title || '');
   if (!vydaj && nazev.includes('<br')) {
     const [a, b] = nazev.split(/<br\s*\/?>/i);

@@ -360,7 +360,7 @@ const CFG = {
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kc = (n, sign) => (sign && n > 0 ? '+' : '') + new Intl.NumberFormat('cs-CZ', {maximumFractionDigits: 0}).format(Math.round(n)).replace('-', '−') + ' Kč';
+const kc = (n, sign) => (sign && n > 0 ? '+' : '') + new Intl.NumberFormat('cs-CZ', {maximumFractionDigits: 0}).format(Math.round(n) || 0).replace('-', '−') + ' Kč';
 const dt = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', {day: 'numeric', month: 'long', year: 'numeric'}); };
 const params = new URLSearchParams(location.search);
 const admin = params.has('sprava');
